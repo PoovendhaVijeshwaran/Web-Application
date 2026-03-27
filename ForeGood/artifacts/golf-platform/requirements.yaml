@@ -1,0 +1,24 @@
+packages:
+  "framer-motion": "For page transitions, smooth modal animations, and polished UI interactions"
+  "recharts": "For the admin analytics dashboard charts"
+  "date-fns": "For elegant date formatting in score tracking and draw history"
+  "clsx": "Utility for constructing class names conditionally"
+  "tailwind-merge": "Utility to resolve Tailwind CSS class conflicts"
+  "lucide-react": "For crisp, beautiful iconography matching the premium aesthetic"
+
+images:
+  - path: "artifacts/golf-platform/public/images/hero-bg.png"
+    description: "Cinematic, dramatic, premium photography of a luxurious golf course fairway at golden hour sunset, soft volumetric lighting, very dark navy blue overlay, extremely high quality, 8k resolution"
+    aspect_ratio: "16:9"
+  - path: "artifacts/golf-platform/public/images/logo.png"
+    description: "Minimalist, luxury logo for 'GolfPrize'. A stylized abstract geometric golf tee and subtle heart shape, painted in radiant gold on a dark navy background. Clean lines, premium brand feel."
+    aspect_ratio: "1:1"
+  - path: "artifacts/golf-platform/public/images/charity-abstract.png"
+    description: "Abstract, emotional, uplifting 3D render representing charity and giving. Gold and dark navy particles flowing upwards, hands in a subtle glowing outline, premium and elegant, soft bloom."
+    aspect_ratio: "16:9"
+
+notes:
+  - User authentication relies on Replit Auth (`@workspace/replit-auth-web`).
+  - `@workspace/api-client-react` provides typed React Query hooks returning unwrapped responses.
+  - The frontend operates strictly in dark mode (Navy and Gold theme).
+  - Score inputs double as the 5 numbers for the monthly lottery draws (1-45).

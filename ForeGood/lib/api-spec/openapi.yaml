@@ -1,0 +1,1298 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: GolfPrize API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: auth
+    description: Authentication
+  - name: subscriptions
+    description: Subscription management
+  - name: scores
+    description: Golf score tracking
+  - name: draws
+    description: Monthly prize draws
+  - name: charities
+    description: Charity management
+  - name: users
+    description: User management
+  - name: admin
+    description: Admin operations
+  - name: winners
+    description: Winner verification
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /mobile-auth/token-exchange:
+    post:
+      operationId: exchangeMobileAuthorizationCode
+      tags: [auth]
+      summary: Exchange authorization code for session token (mobile)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExchangeMobileAuthorizationCodeBody"
+      responses:
+        "200":
+          description: Token exchanged
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExchangeMobileAuthorizationCodeResponse"
+
+  /mobile-auth/logout:
+    post:
+      operationId: logoutMobileSession
+      tags: [auth]
+      summary: Logout mobile session
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LogoutMobileSessionResponse"
+
+  /auth/user:
+    get:
+      operationId: getCurrentAuthUser
+      tags: [auth]
+      summary: Get current authenticated user
+      responses:
+        "200":
+          description: Current auth state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetCurrentAuthUserResponse"
+
+  /users/me:
+    get:
+      operationId: getMyProfile
+      tags: [users]
+      summary: Get my profile
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateMyProfile
+      tags: [users]
+      summary: Update my profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileBody"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /subscriptions/my:
+    get:
+      operationId: getMySubscription
+      tags: [subscriptions]
+      summary: Get my subscription status
+      responses:
+        "200":
+          description: Subscription info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscription"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /subscriptions/checkout:
+    post:
+      operationId: createCheckoutSession
+      tags: [subscriptions]
+      summary: Create a checkout session for subscription
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCheckoutBody"
+      responses:
+        "200":
+          description: Checkout session created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutSession"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /subscriptions/cancel:
+    post:
+      operationId: cancelSubscription
+      tags: [subscriptions]
+      summary: Cancel my subscription
+      responses:
+        "200":
+          description: Subscription cancelled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscription"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /scores:
+    get:
+      operationId: getMyScores
+      tags: [scores]
+      summary: Get my golf scores (latest 5)
+      responses:
+        "200":
+          description: List of scores
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GolfScore"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: addScore
+      tags: [scores]
+      summary: Add a new golf score
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddScoreBody"
+      responses:
+        "201":
+          description: Score added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GolfScore"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /scores/{id}:
+    delete:
+      operationId: deleteScore
+      tags: [scores]
+      summary: Delete a golf score
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Score deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /draws:
+    get:
+      operationId: getDraws
+      tags: [draws]
+      summary: Get list of draws
+      responses:
+        "200":
+          description: List of draws
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Draw"
+
+  /draws/current:
+    get:
+      operationId: getCurrentDraw
+      tags: [draws]
+      summary: Get the current active draw
+      responses:
+        "200":
+          description: Current draw
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Draw"
+
+  /draws/{id}/results:
+    get:
+      operationId: getDrawResults
+      tags: [draws]
+      summary: Get results for a specific draw
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Draw results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DrawEntry"
+
+  /draws/my-entries:
+    get:
+      operationId: getMyDrawEntries
+      tags: [draws]
+      summary: Get my draw entries
+      responses:
+        "200":
+          description: My entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DrawEntry"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /charities:
+    get:
+      operationId: getCharities
+      tags: [charities]
+      summary: Get all charities
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of charities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Charity"
+
+  /charities/{id}:
+    get:
+      operationId: getCharity
+      tags: [charities]
+      summary: Get a charity by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Charity details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Charity"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /users/me/charity:
+    post:
+      operationId: selectCharity
+      tags: [charities]
+      summary: Select a charity to support
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SelectCharityBody"
+      responses:
+        "200":
+          description: Charity selected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /users/me/donation-percentage:
+    patch:
+      operationId: updateDonationPercentage
+      tags: [charities]
+      summary: Update donation percentage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateDonationBody"
+      responses:
+        "200":
+          description: Donation updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /winners/my:
+    get:
+      operationId: getMyWinnings
+      tags: [winners]
+      summary: Get my winning entries
+      responses:
+        "200":
+          description: My winnings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Winner"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /winners/{id}/claim:
+    post:
+      operationId: claimWinning
+      tags: [winners]
+      summary: Upload proof and claim a winning
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClaimWinningBody"
+      responses:
+        "200":
+          description: Claim submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Winner"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/users:
+    get:
+      operationId: adminGetUsers
+      tags: [admin]
+      summary: Get all users (admin)
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Users list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUsersResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/users/{id}:
+    patch:
+      operationId: adminUpdateUser
+      tags: [admin]
+      summary: Update user (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminUpdateUserBody"
+      responses:
+        "200":
+          description: User updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/draws:
+    get:
+      operationId: adminGetDraws
+      tags: [admin]
+      summary: Get all draws (admin)
+      responses:
+        "200":
+          description: Draws list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Draw"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: adminCreateDraw
+      tags: [admin]
+      summary: Create a new draw (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDrawBody"
+      responses:
+        "201":
+          description: Draw created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Draw"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/draws/{id}/run:
+    post:
+      operationId: adminRunDraw
+      tags: [admin]
+      summary: Run a draw (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Draw results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DrawRunResult"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/draws/{id}/publish:
+    post:
+      operationId: adminPublishDraw
+      tags: [admin]
+      summary: Publish draw results (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Draw published
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Draw"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/charities:
+    get:
+      operationId: adminGetCharities
+      tags: [admin]
+      summary: Get all charities (admin)
+      responses:
+        "200":
+          description: Charities list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Charity"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: adminCreateCharity
+      tags: [admin]
+      summary: Create a new charity (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCharityBody"
+      responses:
+        "201":
+          description: Charity created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Charity"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/charities/{id}:
+    patch:
+      operationId: adminUpdateCharity
+      tags: [admin]
+      summary: Update charity (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCharityBody"
+      responses:
+        "200":
+          description: Charity updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Charity"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/winners:
+    get:
+      operationId: adminGetWinners
+      tags: [admin]
+      summary: Get all winners (admin)
+      responses:
+        "200":
+          description: Winners list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Winner"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/winners/{id}/verify:
+    post:
+      operationId: adminVerifyWinner
+      tags: [admin]
+      summary: Verify a winner claim (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyWinnerBody"
+      responses:
+        "200":
+          description: Winner verified
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Winner"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/analytics:
+    get:
+      operationId: adminGetAnalytics
+      tags: [admin]
+      summary: Get platform analytics (admin)
+      responses:
+        "200":
+          description: Analytics data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Analytics"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ExchangeMobileAuthorizationCodeBody:
+      type: object
+      properties:
+        code:
+          type: string
+        state:
+          type: string
+        codeVerifier:
+          type: string
+        nonce:
+          type: string
+        redirectUri:
+          type: string
+      required:
+        - code
+        - state
+        - codeVerifier
+        - nonce
+        - redirectUri
+
+    ExchangeMobileAuthorizationCodeResponse:
+      type: object
+      properties:
+        token:
+          type: string
+      required:
+        - token
+
+    LogoutMobileSessionResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+      required:
+        - success
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+      required:
+        - success
+
+    GetCurrentAuthUserResponse:
+      type: object
+      properties:
+        user:
+          oneOf:
+            - $ref: "#/components/schemas/AuthUser"
+            - type: "null"
+      required:
+        - user
+
+    AuthUser:
+      type: object
+      properties:
+        id:
+          type: string
+        username:
+          type: ["string", "null"]
+        firstName:
+          type: ["string", "null"]
+        lastName:
+          type: ["string", "null"]
+        profileImage:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        role:
+          type: string
+      required:
+        - id
+
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: string
+        username:
+          type: ["string", "null"]
+        firstName:
+          type: ["string", "null"]
+        lastName:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        profileImage:
+          type: ["string", "null"]
+        role:
+          type: string
+        subscriptionStatus:
+          type: ["string", "null"]
+        selectedCharityId:
+          type: ["integer", "null"]
+        donationPercentage:
+          type: number
+        selectedCharity:
+          oneOf:
+            - $ref: "#/components/schemas/Charity"
+            - type: "null"
+        createdAt:
+          type: string
+      required:
+        - id
+        - role
+        - donationPercentage
+
+    UpdateProfileBody:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+
+    Subscription:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        plan:
+          type: string
+        status:
+          type: string
+        currentPeriodStart:
+          type: ["string", "null"]
+        currentPeriodEnd:
+          type: ["string", "null"]
+        cancelAtPeriodEnd:
+          type: boolean
+        stripeSubscriptionId:
+          type: ["string", "null"]
+        stripeCustomerId:
+          type: ["string", "null"]
+        priceMonthly:
+          type: number
+        priceYearly:
+          type: number
+      required:
+        - id
+        - userId
+        - plan
+        - status
+        - cancelAtPeriodEnd
+        - priceMonthly
+        - priceYearly
+
+    CreateCheckoutBody:
+      type: object
+      properties:
+        plan:
+          type: string
+      required:
+        - plan
+
+    CheckoutSession:
+      type: object
+      properties:
+        url:
+          type: ["string", "null"]
+        sessionId:
+          type: ["string", "null"]
+        message:
+          type: ["string", "null"]
+      required: []
+
+    GolfScore:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        score:
+          type: integer
+        playedAt:
+          type: string
+        course:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required:
+        - id
+        - userId
+        - score
+        - playedAt
+
+    AddScoreBody:
+      type: object
+      properties:
+        score:
+          type: integer
+        playedAt:
+          type: string
+        course:
+          type: string
+        notes:
+          type: string
+      required:
+        - score
+        - playedAt
+
+    Draw:
+      type: object
+      properties:
+        id:
+          type: integer
+        month:
+          type: string
+        year:
+          type: integer
+        status:
+          type: string
+        jackpotAmount:
+          type: number
+        prizePool:
+          type: number
+        winningNumbers:
+          type: ["string", "null"]
+        rolloverAmount:
+          type: number
+        publishedAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        totalEntries:
+          type: ["integer", "null"]
+      required:
+        - id
+        - month
+        - year
+        - status
+        - jackpotAmount
+        - prizePool
+        - rolloverAmount
+
+    DrawEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        drawId:
+          type: integer
+        userId:
+          type: string
+        numbers:
+          type: string
+        matchCount:
+          type: ["integer", "null"]
+        prizeAmount:
+          type: ["number", "null"]
+        isWinner:
+          type: boolean
+        user:
+          oneOf:
+            - $ref: "#/components/schemas/AuthUser"
+            - type: "null"
+      required:
+        - id
+        - drawId
+        - userId
+        - numbers
+        - isWinner
+
+    DrawRunResult:
+      type: object
+      properties:
+        draw:
+          $ref: "#/components/schemas/Draw"
+        winners:
+          type: array
+          items:
+            $ref: "#/components/schemas/Winner"
+        winningNumbers:
+          type: string
+      required:
+        - draw
+        - winners
+        - winningNumbers
+
+    Charity:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        imageUrl:
+          type: ["string", "null"]
+        website:
+          type: ["string", "null"]
+        totalRaised:
+          type: number
+        isActive:
+          type: boolean
+        supporterCount:
+          type: ["integer", "null"]
+      required:
+        - id
+        - name
+        - description
+        - category
+        - totalRaised
+        - isActive
+
+    SelectCharityBody:
+      type: object
+      properties:
+        charityId:
+          type: integer
+      required:
+        - charityId
+
+    UpdateDonationBody:
+      type: object
+      properties:
+        percentage:
+          type: number
+      required:
+        - percentage
+
+    Winner:
+      type: object
+      properties:
+        id:
+          type: integer
+        drawEntryId:
+          type: integer
+        userId:
+          type: string
+        matchType:
+          type: string
+        prizeAmount:
+          type: number
+        paymentStatus:
+          type: string
+        proofUrl:
+          type: ["string", "null"]
+        verifiedAt:
+          type: ["string", "null"]
+        verifiedBy:
+          type: ["string", "null"]
+        rejectionReason:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        user:
+          oneOf:
+            - $ref: "#/components/schemas/AuthUser"
+            - type: "null"
+        draw:
+          oneOf:
+            - $ref: "#/components/schemas/Draw"
+            - type: "null"
+      required:
+        - id
+        - drawEntryId
+        - userId
+        - matchType
+        - prizeAmount
+        - paymentStatus
+
+    ClaimWinningBody:
+      type: object
+      properties:
+        proofUrl:
+          type: string
+      required:
+        - proofUrl
+
+    AdminUsersResponse:
+      type: object
+      properties:
+        users:
+          type: array
+          items:
+            $ref: "#/components/schemas/UserProfile"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - users
+        - total
+        - page
+        - limit
+
+    AdminUpdateUserBody:
+      type: object
+      properties:
+        role:
+          type: string
+        subscriptionStatus:
+          type: string
+
+    CreateDrawBody:
+      type: object
+      properties:
+        month:
+          type: string
+        year:
+          type: integer
+        prizePool:
+          type: number
+      required:
+        - month
+        - year
+        - prizePool
+
+    CreateCharityBody:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        imageUrl:
+          type: string
+        website:
+          type: string
+        isActive:
+          type: boolean
+      required:
+        - name
+        - description
+        - category
+
+    VerifyWinnerBody:
+      type: object
+      properties:
+        action:
+          type: string
+        rejectionReason:
+          type: string
+      required:
+        - action
+
+    Analytics:
+      type: object
+      properties:
+        totalUsers:
+          type: integer
+        activeSubscriptions:
+          type: integer
+        totalRevenue:
+          type: number
+        totalCharityDonations:
+          type: number
+        totalDraws:
+          type: integer
+        totalWinners:
+          type: integer
+        pendingVerifications:
+          type: integer
+        prizePoolBalance:
+          type: number
+        recentUsers:
+          type: array
+          items:
+            $ref: "#/components/schemas/UserProfile"
+      required:
+        - totalUsers
+        - activeSubscriptions
+        - totalRevenue
+        - totalCharityDonations
+        - totalDraws
+        - totalWinners
+        - pendingVerifications
+        - prizePoolBalance
+        - recentUsers

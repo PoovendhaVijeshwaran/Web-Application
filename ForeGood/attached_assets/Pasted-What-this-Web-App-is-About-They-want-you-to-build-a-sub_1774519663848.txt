@@ -1,0 +1,156 @@
+What this Web App is About
+
+They want you to build a subscription-based golf platform that combines:
+
+Golf score tracking
+Monthly prize draws (like a lottery)
+Charity donations
+
+👉 In short:
+“Users pay → enter scores → participate in draws → win prizes → support charity”
+
+🎯 Main Features They Expect
+1. 💳 Subscription System
+Users must pay (monthly or yearly) to use the platform
+Use payment gateway like Stripe
+Handle:
+Signup
+Renewal
+Cancellation
+Non-paying users → limited access
+
+👉 This is the core entry point of the app
+
+2. ⛳ Score Management
+Users enter their last 5 golf scores
+Each score:
+Range: 1–45
+Must include a date
+
+System behavior:
+
+Only latest 5 scores stored
+New score → replaces oldest
+Show latest first
+
+👉 This is important logic they will test you on
+
+3. 🎰 Draw & Reward System (Main Logic)
+
+Every month:
+
+System runs a draw
+Users can win based on matching numbers
+
+Types:
+
+5 match → Jackpot
+4 match
+3 match
+
+Draw can be:
+
+Random (like lottery)
+OR algorithm-based (based on user scores)
+
+👉 If no jackpot winner → it rolls over to next month
+
+4. 💰 Prize Pool System
+A portion of subscription money goes into prize pool
+
+Distribution:
+
+5 match → 40%
+4 match → 35%
+3 match → 25%
+
+Rules:
+
+Multiple winners → split money
+Jackpot → carries forward if no winner
+5. ❤️ Charity System
+User must choose a charity
+Minimum 10% of subscription goes to charity
+Users can increase donation
+
+Features:
+
+Charity listing page
+Search/filter charities
+Charity profiles
+
+👉 This is a key emotional + UI focus of the product
+
+6. 🏆 Winner Verification
+
+If user wins:
+
+They must upload proof (screenshot of score)
+Admin verifies:
+Approve / Reject
+Payment status:
+Pending → Paid
+7. 👤 User Dashboard
+
+User should see:
+
+Subscription status
+Score entry/edit
+Selected charity
+Draw participation
+Winnings & payment status
+
+👉 Basically a control panel for user
+
+8. 🛠️ Admin Dashboard
+
+Admin can:
+
+Manage users & subscriptions
+Run and publish draws
+Manage charities
+Verify winners
+View analytics (users, money, etc.)
+
+👉 This is a full backend control system
+
+9. 🎨 UI / UX (Very Important)
+
+They clearly say:
+
+❌ Don’t make it look like a typical golf website
+✅ Make it:
+
+Modern
+Emotional (focus on charity impact)
+Clean UI with animations
+
+👉 UI creativity is part of evaluation
+
+10. ⚙️ Technical Requirements
+Mobile-first design
+Fast performance
+Secure login (JWT/session)
+Email notifications
+Scalable architecture
+📦 What You Must Deliver
+Live website (deployed)
+Working user panel
+Working admin panel
+Database connected (Supabase recommended)
+Clean code
+🧪 What They Will Check (Important)
+
+They will test:
+
+Signup & login
+Subscription flow
+Score logic (only 5 scores)
+Draw system
+Charity selection
+Winner verification
+Dashboard functionality
+
+👉 Basically: End-to-end working system
+
+build me web application using above requirements and the web application should be modern and clean UI experience
